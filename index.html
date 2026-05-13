@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Debit Success Special Conditions Generator</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;color:#1f2933}
+    .page{max-width:1200px;margin:0 auto;padding:32px 20px}
+    .header{margin-bottom:24px}
+    h1{margin:0 0 8px;font-size:30px}.header p{margin:0;color:#5f6b7a;font-size:15px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+    .card{background:#fff;border:1px solid #d9e2ec;border-radius:14px;padding:20px;box-shadow:0 8px 22px rgba(15,23,42,.06)}
+    h2{margin:0 0 16px;font-size:20px}.period{border:1px solid #e4e7eb;border-radius:12px;padding:16px;margin-bottom:16px;background:#fbfcfd}
+    h3{margin:0 0 14px;font-size:16px;color:#102a43}.row{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin-bottom:16px}.field-group{display:flex;flex-direction:column;min-height:110px}
+    label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:#334e68}.staff-fill label:after{content:' Staff fill';display:inline-block;margin-left:6px;padding:2px 6px;border-radius:999px;background:#facc15;color:#713f12;font-size:10px;font-weight:800;text-transform:uppercase}.staff-fill input,.staff-fill select{background:#fff8c5!important;border:2px solid #f59e0b!important}.auto-field input{background:#eef2f7!important;color:#64748b}.helper{margin-top:5px;font-size:11px;color:#92400e;font-weight:700}
+    input,select{width:100%;height:40px;border:1px solid #bcccdc;border-radius:8px;padding:8px 10px;font-size:14px;background:#fff}
+    input:focus,select:focus{outline:2px solid #9fb3c8;border-color:#627d98}
+    .button-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+    button{border:0;border-radius:9px;padding:11px 16px;font-size:14px;font-weight:700;cursor:pointer}
+    .primary{background:#2563eb;color:#fff}.secondary{background:#e0e8f9;color:#1e3a8a}.danger{background:#fee2e2;color:#991b1b}
+    .output{width:100%;min-height:220px;resize:vertical;border:1px solid #bcccdc;border-radius:10px;padding:12px;font-family:Consolas,Monaco,monospace;font-size:13px;line-height:1.5}
+    .preview{overflow-x:auto;margin-top:16px;border:1px solid #d9e2ec;border-radius:10px;padding:12px;background:#fff}
+    .preview table{border-collapse:collapse}.preview td{border:1px solid #999;padding:6px;font-size:13px}
+    .note,.char{margin-top:12px;padding:12px;border-radius:10px;font-size:13px;line-height:1.45}.note{background:#fff7ed;color:#7c2d12}.char{background:#eef2ff;color:#312e81;font-weight:700}
+    .success{display:none;margin-top:10px;padding:10px;border-radius:8px;background:#dcfce7;color:#166534;font-size:13px;font-weight:700}
+    .flatpickr-day.flatpickr-disabled,.flatpickr-day.disabled{background:#eceff3!important;color:#a0a8b5!important;border-color:#eceff3!important;cursor:not-allowed!important;text-decoration:line-through}
+    .flatpickr-day:not(.flatpickr-disabled):not(.disabled){background:#fff!important;color:#111827!important}
+    .flatpickr-day.selected{background:#2563eb!important;border-color:#2563eb!important}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}}@media(max-width:560px){.row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="header">
+      <h1>Debit Success Special Conditions Generator</h1>
+      <p>Enter the details, then copy the generated source code into Debit Success Source mode.</p>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Agreement Inputs</h2>
+        <div class="note" style="background:#fef3c7;color:#78350f;margin-bottom:16px"><strong>Yellow fields are the only fields staff need to complete.</strong> Grey fields are calculated automatically.</div>
+
+        <div class="period">
+          <h3>Period 1</h3>
+          <div class="row">
+            <div class="field-group staff-fill"><label for="p1Fee">Licence Fee Amount</label><select id="p1Fee"><option value="150">$150.00</option><option value="200">$200.00</option><option value="250">$250.00</option><option value="265">$265.00</option><option value="300">$300.00</option></select><div class="helper">Select the starting Period 1 rate.</div></div>
+            <div class="field-group staff-fill"><label for="p1First">First Thursday for Billing</label><input id="p1First" type="text" placeholder="DD/MM/YYYY" readonly><div class="helper">Select the first billing Thursday.</div></div>
+          </div>
+          <div class="row">
+            <div class="field-group staff-fill"><label for="p1RentFree"># Weeks Rent Free</label><input id="p1RentFree" type="number" min="0" max="52" step="1" value="6"><div class="helper">This calculates Period 1 weeks automatically.</div></div>
+            <div class="field-group auto-field"><label for="p1Weeks">Total Weeks at This Rate</label><input id="p1Weeks" type="number" min="0" step="1" value="46" readonly></div>
+            <div class="field-group auto-field"><label>Calculated Last Thursday</label><input id="p1Last" type="text" readonly></div>
+          </div>
+        </div>
+
+        <div class="period">
+          <h3>Period 2</h3>
+          <div class="row">
+            <div class="field-group auto-field"><label for="p2Fee">Licence Fee Amount</label><input id="p2Fee" type="text" value="175" readonly></div>
+            <div class="field-group auto-field"><label>Calculated First Thursday</label><input id="p2First" type="text" readonly></div>
+          </div>
+          <div class="row">
+            <div class="field-group auto-field"><label for="p2Weeks">Total Weeks at This Rate</label><input id="p2Weeks" type="number" min="0" step="1" value="52" readonly><div class="helper">Automatically fixed at 52 weeks.</div></div>
+            <div class="field-group auto-field"><label>Calculated Last Thursday</label><input id="p2Last" type="text" readonly></div>
+          </div>
+        </div>
+
+        <div class="period">
+          <h3>Period 3</h3>
+          <div class="row">
+            <div class="field-group auto-field"><label for="p3Fee">Licence Fee Amount</label><input id="p3Fee" type="text" value="199" readonly></div>
+            <div class="field-group auto-field"><label>Calculated First Thursday</label><input id="p3First" type="text" readonly></div>
+          </div>
+        </div>
+
+        <div class="button-row">
+          <button class="primary" onclick="generateCode()">Generate Source Code</button>
+          <button class="secondary" onclick="copyCode()">Copy Source Code</button>
+          <button class="danger" onclick="resetForm()">Reset</button>
+        </div>
+
+        <div id="copySuccess" class="success">Source code copied. Paste it into Debit Success Source mode.</div>
+        <div class="note">Staff process: fill in the fields, click <strong>Copy Source Code</strong>, open Debit Success, click <strong>Source</strong>, paste, then click <strong>Source</strong> again.</div>
+      </div>
+
+      <div class="card">
+        <h2>Debit Success Source Code</h2>
+        <textarea id="sourceOutput" class="output" readonly></textarea>
+        <div id="charCount" class="char"></div>
+        <h2 style="margin-top:20px">Preview</h2>
+        <div id="preview" class="preview"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script>
+    function $(id){return document.getElementById(id)}
+
+    function money(v){return '$' + Number(v || 0).toFixed(2)}
+
+    function isThursday(date){
+      return date && date.getDay() === 4;
+    }
+
+    function validateThursday(){
+      const input = $('p1First');
+      const selected = parseDate(input.value);
+
+      if(input.value && !isThursday(selected)){
+        alert('Only Thursdays can be selected for First Thursday for Billing.');
+        input.value = '';
+      }
+    }
+
+    function parseDate(v){
+      if(!v) return null;
+      if(v.includes('/')){
+        const p = v.split('/').map(Number);
+        return new Date(p[2], p[1] - 1, p[0]);
+      }
+      const p = v.split('-').map(Number);
+      return new Date(p[0], p[1] - 1, p[2]);
+    }
+
+    function addDays(d, n){
+      if(!d) return null;
+      const x = new Date(d.getTime());
+      x.setDate(x.getDate() + n);
+      return x;
+    }
+
+    function fmt(d){
+      if(!d || isNaN(d.getTime())) return '';
+      return String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + d.getFullYear();
+    }
+
+    function pad(v){return '&nbsp;' + (v || '') + '&nbsp;'}
+
+    function tr(a,b,h){
+      if(h) return '<tr><td colspan="2"><b>'+pad(a)+'</b></td></tr>';
+      if(!a && !b) return '<tr><td colspan="2" style="border:none;height:10px;padding:0"></td></tr>';
+      if(a === 'Billing is ongoing from here') return '<tr><td colspan="2">'+pad(a)+'</td></tr>';
+      return '<tr><td>'+pad(a)+'</td><td>'+pad(b)+'</td></tr>';
+    }
+
+    function getRates(p1){
+      const rates = {
+        150: [150,175,199],
+        200: [200,225,250],
+        250: [250,260,270],
+        265: [265,275,285],
+        300: [300,310,320]
+      };
+      return rates[p1] || [p1,p1,p1];
+    }
+
+    function generateCode(){
+      const selectedRate = Number($('p1Fee').value || 0);
+      const rates = getRates(selectedRate);
+      const p1Fee = rates[0];
+      const p2Fee = rates[1];
+      const p3Fee = rates[2];
+      $('p2Fee').value = money(p2Fee);
+      $('p3Fee').value = money(p3Fee);
+      const p1First = parseDate($('p1First').value);
+      const rentFreeWeeks = Number($('p1RentFree').value || 0);
+      const p1Weeks = 52 - rentFreeWeeks;
+      $('p1Weeks').value = p1Weeks;
+      const p2Weeks = Number($('p2Weeks').value || 0);
+
+      const p1Last = p1Weeks > 0 ? addDays(p1First, (p1Weeks - 1) * 7) : null;
+      const p2First = p1Last ? addDays(p1Last, 7) : null;
+      const p2Last = p2Weeks > 0 ? addDays(p2First, (p2Weeks - 1) * 7) : null;
+      const p3First = p2Last ? addDays(p2Last, 7) : null;
+
+      $('p1Last').value = fmt(p1Last);
+      $('p2First').value = fmt(p2First);
+      $('p2Last').value = fmt(p2Last);
+      $('p3First').value = fmt(p3First);
+
+      const tableStart = '<table border="1" cellpadding="4" cellspacing="0" style="margin-bottom:10px;width:285px">';
+
+      const html =
+        tableStart +
+        tr('PERIOD 1','',true) +
+        tr('Licence Fee Amount',money(p1Fee)) +
+        tr('First Thursday for billing',fmt(p1First)) +
+        tr('Total weeks of billing at this rate',p1Weeks) +
+        tr('Last Thursday for billing',fmt(p1Last)) +
+        '</table><table cellspacing="0" cellpadding="0" style="width:285px"><tr><td style="height:14px;border:none"></td></tr></table>' +
+
+        tableStart +
+        tr('PERIOD 2','',true) +
+        tr('Licence Fee Amount',money(p2Fee)) +
+        tr('First Thursday for billing',fmt(p2First)) +
+        tr('Total weeks of billing at this rate',p2Weeks) +
+        tr('Last Thursday for billing',fmt(p2Last)) +
+        '</table><table cellspacing="0" cellpadding="0" style="width:285px"><tr><td style="height:14px;border:none"></td></tr></table>' +
+
+        tableStart +
+        tr('PERIOD 3','',true) +
+        tr('Licence Fee Amount',money(p3Fee)) +
+        tr('First Thursday for billing',fmt(p3First)) +
+        tr('Billing is ongoing from here','') +
+        '</table>';
+
+      $('sourceOutput').value = html;
+      $('preview').innerHTML = html;
+      $('charCount').textContent = 'Character count: ' + html.length + ' / 2000';
+      $('charCount').style.background = html.length < 2000 ? '#dcfce7' : '#fee2e2';
+      $('charCount').style.color = html.length < 2000 ? '#166534' : '#991b1b';
+    }
+
+    async function copyCode(){
+      generateCode();
+      const output = $('sourceOutput');
+      output.select();
+      output.setSelectionRange(0, 999999);
+      try{await navigator.clipboard.writeText(output.value)}catch(e){document.execCommand('copy')}
+      $('copySuccess').style.display = 'block';
+      setTimeout(() => $('copySuccess').style.display = 'none', 3000);
+    }
+
+    function resetForm(){
+      $('p1Fee').value = '150';
+      $('p1First').value = '';
+            $('p1RentFree').value = '6';
+      $('p1Weeks').value = '46';
+      $('p2Weeks').value = '52';
+      generateCode();
+    }
+
+    flatpickr('#p1First', {
+      dateFormat: 'd/m/Y',
+      allowInput: false,
+      disableMobile: true,
+      disable: [function(date) {
+        return date.getDay() !== 4;
+      }],
+      onChange: generateCode
+    });
+
+    document.querySelectorAll('input,select').forEach(i => i.addEventListener('input', generateCode));
+    generateCode();
+  </script>
+</body>
+</html>
