@@ -185,7 +185,13 @@
 
       const tableStart = '<table border="1" cellpadding="4" cellspacing="0" style="margin-bottom:10px;width:285px">';
 
+      const header =
+        '<p>**Special Conditions &ndash; detail of request**<br>' +
+        'The Instalment Amount will increase as per the below tables</p>' +
+        '<br>';
+
       const html =
+        header +
         tableStart +
         tr('PERIOD 1','',true) +
         tr('Installment Amount',money(p1Fee)) +
