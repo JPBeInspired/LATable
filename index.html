@@ -47,17 +47,20 @@
         <div class="period">
           <h3>Period 1</h3>
           <div class="row">
-            <div class="field-group staff-fill"><label for="p1Fee">Licence Fee Amount</label><select id="p1Fee"><option value="150">$150.00</option><option value="175">$175.00</option><option value="200">$200.00</option><option value="250">$250.00</option><option value="265">$265.00</option><option value="300">$300.00</option></select><div class="helper">Select the starting Period 1 rate.</div></div>
-            <div class="field-group staff-fill"><label for="p1First">First Thursday for Billing</label><input id="p1First" type="text" placeholder="DD/MM/YYYY" readonly><div class="helper">Select the first billing Thursday.</div></div>
+            <div class="field-group staff-fill"><label for="p1Fee">Licence Fee Amount</label><select id="p1Fee"><option value="150">$150.00</option><option value="175">$175.00 (flat rate - no increases)</option><option value="200">$200.00</option><option value="250">$250.00</option><option value="265">$265.00</option><option value="300">$300.00</option></select><div class="helper">Select the starting Period 1 rate.</div></div>
+            <div class="field-group staff-fill"><label for="clubStart">Club Start Date</label><input id="clubStart" type="text" placeholder="DD/MM/YYYY" readonly><div class="helper">Mondays only.</div></div>
           </div>
           <div class="row">
             <div class="field-group staff-fill"><label for="p1RentFree"># Weeks Rent Free</label><input id="p1RentFree" type="number" min="0" max="52" step="1" value="6"><div class="helper">This calculates Period 1 weeks automatically.</div></div>
+            <div class="field-group auto-field"><label for="p1First">First Thursday for Billing</label><input id="p1First" type="text" placeholder="DD/MM/YYYY" readonly><div class="helper">Calculated from Club Start Date + Rent Free weeks.</div></div>
+          </div>
+          <div class="row">
             <div class="field-group auto-field"><label for="p1Weeks">Total Weeks at This Rate</label><input id="p1Weeks" type="number" min="0" step="1" value="46" readonly></div>
             <div class="field-group auto-field"><label>Calculated Last Thursday</label><input id="p1Last" type="text" readonly></div>
           </div>
         </div>
 
-        <div class="period">
+        <div class="period" style="display:none">
           <h3>Period 2</h3>
           <div class="row">
             <div class="field-group auto-field"><label for="p2Fee">Licence Fee Amount</label><input id="p2Fee" type="text" value="175" readonly></div>
@@ -69,7 +72,7 @@
           </div>
         </div>
 
-        <div class="period">
+        <div class="period" style="display:none">
           <h3>Period 3</h3>
           <div class="row">
             <div class="field-group auto-field"><label for="p3Fee">Licence Fee Amount</label><input id="p3Fee" type="text" value="199" readonly></div>
@@ -78,20 +81,16 @@
         </div>
 
         <div class="button-row">
-          <button class="primary" onclick="generateCode()">Generate Source Code</button>
-          <button class="secondary" onclick="copyCode()">Copy Source Code</button>
           <button class="danger" onclick="resetForm()">Reset</button>
         </div>
 
-        <div id="copySuccess" class="success">Source code copied. Paste it into Debit Success Source mode.</div>
-        <div class="note">Staff process: fill in the fields, click <strong>Copy Source Code</strong>, open Debit Success, click <strong>Source</strong>, paste, then click <strong>Source</strong> again.</div>
+        <div class="note">Staff process: fill in the fields, then copy the text from the <strong>Preview</strong> and paste it into Debit Success.</div>
       </div>
 
       <div class="card">
-        <h2>Debit Success Source Code</h2>
-        <textarea id="sourceOutput" class="output" readonly></textarea>
-        <div id="charCount" class="char"></div>
-        <h2 style="margin-top:20px">Preview</h2>
+        <textarea id="sourceOutput" class="output" readonly style="display:none"></textarea>
+        <div id="charCount" class="char" style="display:none"></div>
+        <h2>Preview</h2>
         <div id="preview" class="preview"></div>
       </div>
     </section>
@@ -151,6 +150,17 @@
       return rates[p1] || [p1,p1,p1];
     }
 
+    function nextThursday(d){
+      if(!d) return null;
+      const x = new Date(d.getTime());
+      // Day of week: Sun=0, Mon=1, Tue=2, Wed=3, Thu=4, Fri=5, Sat=6
+      // We want the next Thursday strictly after the given date
+      let daysToAdd = (4 - x.getDay() + 7) % 7;
+      if(daysToAdd === 0) daysToAdd = 7;
+      x.setDate(x.getDate() + daysToAdd);
+      return x;
+    }
+
     function generateCode(){
       const selectedRate = Number($('p1Fee').value || 0);
       const rates = getRates(selectedRate);
@@ -159,11 +169,16 @@
       const p3Fee = rates[2];
       $('p2Fee').value = money(p2Fee);
       $('p3Fee').value = money(p3Fee);
-      const p1First = parseDate($('p1First').value);
+      const clubStart = parseDate($('clubStart').value);
       const rentFreeWeeks = Number($('p1RentFree').value || 0);
       const p1Weeks = 52 - rentFreeWeeks;
       $('p1Weeks').value = p1Weeks;
       const p2Weeks = Number($('p2Weeks').value || 0);
+
+      // Calculate First Thursday: Club Start + (rent free weeks × 7), then next Thursday
+      const afterRentFree = clubStart ? addDays(clubStart, rentFreeWeeks * 7) : null;
+      const p1First = nextThursday(afterRentFree);
+      $('p1First').value = fmt(p1First);
 
       const p1Last = p1Weeks > 0 ? addDays(p1First, (p1Weeks - 1) * 7) : null;
       const p2First = p1Last ? addDays(p1Last, 7) : null;
@@ -201,6 +216,7 @@
 
     function resetForm(){
       $('p1Fee').value = '150';
+      $('clubStart').value = '';
       $('p1First').value = '';
             $('p1RentFree').value = '6';
       $('p1Weeks').value = '46';
@@ -208,12 +224,12 @@
       generateCode();
     }
 
-    flatpickr('#p1First', {
+    flatpickr('#clubStart', {
       dateFormat: 'd/m/Y',
       allowInput: false,
       disableMobile: true,
       disable: [function(date) {
-        return date.getDay() !== 4;
+        return date.getDay() !== 1;
       }],
       onChange: generateCode
     });
