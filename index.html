@@ -139,18 +139,10 @@
       return String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + d.getFullYear();
     }
 
-    function pad(v){return '&nbsp;' + (v || '') + '&nbsp;'}
-
-    function tr(a,b,h){
-      if(h) return '<tr><td colspan="2"><b>'+pad(a)+'</b></td></tr>';
-      if(!a && !b) return '<tr><td colspan="2" style="border:none;height:10px;padding:0"></td></tr>';
-      if(a === 'Billing is ongoing from here') return '<tr><td colspan="2">'+pad(a)+'</td></tr>';
-      return '<tr><td>'+pad(a)+'</td><td>'+pad(b)+'</td></tr>';
-    }
-
     function getRates(p1){
       const rates = {
         150: [150,175,199],
+        175: [175,175,175],
         200: [200,225,250],
         250: [250,260,270],
         265: [265,275,285],
@@ -183,37 +175,12 @@
       $('p2Last').value = fmt(p2Last);
       $('p3First').value = fmt(p3First);
 
-      const tableStart = '<table border="1" cellpadding="4" cellspacing="0" style="margin-bottom:10px;width:285px">';
-
-      const header =
-        '<p>**Special Conditions &ndash; detail of request**<br>' +
-        'The Instalment Amount will increase as per the below tables</p>' +
-        '<br>';
-
       const html =
-        header +
-        tableStart +
-        tr('PERIOD 1','',true) +
-        tr('Installment Amount',money(p1Fee)) +
-        tr('First Thursday for billing',fmt(p1First)) +
-        tr('Total weeks of billing at this rate',p1Weeks) +
-        tr('Last Thursday for billing',fmt(p1Last)) +
-        '</table><table cellspacing="0" cellpadding="0" style="width:285px"><tr><td style="height:14px;border:none"></td></tr></table>' +
-
-        tableStart +
-        tr('PERIOD 2','',true) +
-        tr('Installment Amount',money(p2Fee)) +
-        tr('First Thursday for billing',fmt(p2First)) +
-        tr('Total weeks of billing at this rate',p2Weeks) +
-        tr('Last Thursday for billing',fmt(p2Last)) +
-        '</table><table cellspacing="0" cellpadding="0" style="width:285px"><tr><td style="height:14px;border:none"></td></tr></table>' +
-
-        tableStart +
-        tr('PERIOD 3','',true) +
-        tr('Installment Amount',money(p3Fee)) +
-        tr('First Thursday for billing',fmt(p3First)) +
-        tr('Billing is ongoing from here','') +
-        '</table>';
+        '<p>**Special conditions - detail of request**<br>' +
+        'The instalment amount will increase as follows:<br>' +
+        'Period 1: ' + money(p1Fee) + ' per week from ' + fmt(p1First) + '<br>' +
+        'Period 2: ' + money(p2Fee) + ' per week from ' + fmt(p2First) + '<br>' +
+        'Period 3: ' + money(p3Fee) + ' per week from ' + fmt(p3First) + '</p>';
 
       $('sourceOutput').value = html;
       $('preview').innerHTML = html;
