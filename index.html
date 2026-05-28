@@ -52,11 +52,14 @@
           </div>
           <div class="row">
             <div class="field-group staff-fill"><label for="p1RentFree"># Weeks Rent Free</label><input id="p1RentFree" type="number" min="0" max="52" step="1" value="6"><div class="helper">This calculates Period 1 weeks automatically.</div></div>
-            <div class="field-group auto-field"><label for="p1First">First Thursday for Billing</label><input id="p1First" type="text" placeholder="DD/MM/YYYY" readonly><div class="helper">Calculated from Club Start Date + Rent Free weeks.</div></div>
+            <div class="field-group staff-fill"><label for="commitLength">Minimum Commitment Period Length</label><select id="commitLength"><option value="8">8 months</option><option value="9">9 months</option><option value="10">10 months</option><option value="11">11 months</option><option value="12" selected>12 months</option><option value="13">13 months</option><option value="14">14 months</option></select><div class="helper">Select the minimum commitment length.</div></div>
+          </div>
+          <div class="row">
+            <div class="field-group auto-field"><label for="p1First">Contract Start Date</label><input id="p1First" type="text" placeholder="DD/MM/YYYY" readonly><div class="helper">Calculated from Club Start Date + Rent Free weeks.</div></div>
+            <div class="field-group auto-field"><label for="commitEnd">Minimum Commitment Period End Date</label><input id="commitEnd" type="text" placeholder="DD/MM/YYYY" readonly><div class="helper">Nearest Sunday to Club Start + commitment length.</div></div>
           </div>
           <div class="row">
             <div class="field-group auto-field"><label for="p1Weeks">Total Weeks at This Rate</label><input id="p1Weeks" type="number" min="0" step="1" value="46" readonly></div>
-            <div class="field-group auto-field"><label>Calculated Last Thursday</label><input id="p1Last" type="text" readonly></div>
           </div>
         </div>
 
@@ -161,6 +164,29 @@
       return x;
     }
 
+    function addMonths(d, n){
+      if(!d) return null;
+      const x = new Date(d.getTime());
+      const day = x.getDate();
+      x.setMonth(x.getMonth() + n);
+      // Handle month-end rollover (e.g. 31 Jan + 1 month)
+      if(x.getDate() < day) x.setDate(0);
+      return x;
+    }
+
+    function nearestSunday(d){
+      if(!d) return null;
+      const x = new Date(d.getTime());
+      const day = x.getDay(); // Sun=0
+      // Distance forward to next Sunday, and back to previous Sunday
+      const forward = (7 - day) % 7;
+      const backward = day;
+      // Pick the closer; tie goes to the earlier (backward) Sunday
+      const offset = forward < backward ? forward : -backward;
+      x.setDate(x.getDate() + offset);
+      return x;
+    }
+
     function generateCode(){
       const selectedRate = Number($('p1Fee').value || 0);
       const rates = getRates(selectedRate);
@@ -180,12 +206,17 @@
       const p1First = nextThursday(afterRentFree);
       $('p1First').value = fmt(p1First);
 
+      // Minimum Commitment Period End: Club Start + commitment months, then nearest Sunday
+      const commitMonths = Number($('commitLength').value || 0);
+      const commitRaw = clubStart ? addMonths(clubStart, commitMonths) : null;
+      const commitEnd = nearestSunday(commitRaw);
+      $('commitEnd').value = fmt(commitEnd);
+
       const p1Last = p1Weeks > 0 ? addDays(p1First, (p1Weeks - 1) * 7) : null;
       const p2First = p1Last ? addDays(p1Last, 7) : null;
       const p2Last = p2Weeks > 0 ? addDays(p2First, (p2Weeks - 1) * 7) : null;
       const p3First = p2Last ? addDays(p2Last, 7) : null;
 
-      $('p1Last').value = fmt(p1Last);
       $('p2First').value = fmt(p2First);
       $('p2Last').value = fmt(p2Last);
       $('p3First').value = fmt(p3First);
@@ -218,7 +249,8 @@
       $('p1Fee').value = '150';
       $('clubStart').value = '';
       $('p1First').value = '';
-            $('p1RentFree').value = '6';
+      $('p1RentFree').value = '6';
+      $('commitLength').value = '12';
       $('p1Weeks').value = '46';
       $('p2Weeks').value = '52';
       generateCode();
